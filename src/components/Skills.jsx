@@ -1,72 +1,91 @@
-import React from "react";
-import { Card } from "@/components/ui/card";
-import { skills } from "../data/skills";
-import { motion } from "framer-motion";
+import React, {useState, useEffect} from "react"
+import {
+  Box,
+  Flex,
+  Heading,
+  Text,
+  Image,
+  Progress,
+  VStack,
+} from "@chakra-ui/react"
+import resumeData from "../data/resumeData"
+// import SkillsIllustration from "../assets/skills_illustration.png" // add your illustration image here
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: "easeOut" },
-  },
-};
 
 export default function Skills() {
   return (
-    <div>
-      <h2
-        id="skills"
-        className="text-2xl font-semibold mt-12 mb-4 text-center md:text-left"
+    <Box px={{ base: 6, md: 24 }} py={12}>
+      <Flex
+        direction={{ base: "column", md: "row" }}
+        align="center"
+        gap={12}
       >
-        Skills
-      </h2>
+        {/* Illustration (optional) */}
+        <Image
+          src='https://img.freepik.com/premium-vector/programming-concept-illustration_114360-1351.jpg'
+          alt="Programming illustration"
+          w={{ base: "80%", md: "40%" }}
+          mx="auto"
+        />
 
-      <motion.div
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.2 }}
-      >
-        {Object.entries(skills).map(([title, list], index) => (
-          <motion.div
-            key={title}
-            variants={cardVariants}
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          >
-            <Card className="p-4 bg-gray-800 hover:shadow-lg transition-shadow duration-300">
-              <h3 className="text-lg font-medium mb-3">{title}</h3>
-              <ul className="text-sm space-y-2">
-                {list.map(({ name, logo }) => (
-                  <li
-                    key={name}
-                    className="flex items-center gap-3 hover:translate-x-1 transition-transform duration-200"
-                  >
-                    <img
-                      src={logo}
-                      alt={name}
-                      className="w-6 h-6 object-contain"
-                    />
-                    <span>{name}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </motion.div>
-        ))}
-      </motion.div>
-    </div>
-  );
+        {/* Skills with hover animation */}
+        <VStack align="start" spacing={5} w="100%">
+          <Heading className="gradient-text" size="lg" mb={4}>
+            My Programming Skills
+          </Heading>  
+
+          {resumeData.skills.map((skill, i) => (
+            <SkillBar key={i} skill={skill} />
+          ))}
+        </VStack>
+      </Flex>
+    </Box>
+  )
+}
+
+// Single Skill Component
+function SkillBar({ skill }) {
+  const [value, setValue] = useState(0)
+  const [hovered, setHovered] = useState(false)
+
+  useEffect(() => {
+    if (hovered) {
+      let current = 0
+      const step = skill.level / 30 // controls speed
+      const interval = setInterval(() => {
+        current += step
+        if (current >= skill.level) {
+          current = skill.level
+          clearInterval(interval)
+        }
+        setValue(Math.floor(current))
+      }, 30)
+
+      return () => clearInterval(interval)
+    } else {
+      setValue(skill.level);
+    }
+  }, [hovered, skill.level])
+
+  return (
+    <Box
+      id="skills"
+      w="100%"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      cursor="pointer"
+    >
+      <Flex justify="space-between" mb={1}>
+        <Text>{skill.name}</Text>
+        <Text>{value}%</Text>
+      </Flex>
+      <Progress
+        value={value}
+        size="sm"
+        colorScheme="green"
+        borderRadius="full"
+        transition="all 0.3s ease"
+      />
+    </Box>
+  )
 }

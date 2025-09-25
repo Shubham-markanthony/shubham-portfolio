@@ -1,58 +1,131 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import shubhamPic from "@/assets/images/shubam_pic.jpg";
-import ContactModal from "./ContactModal";
+import React, { useState, useEffect } from "react";
+import { Box, Flex, Text, Heading, Button } from "@chakra-ui/react";
+import { Typewriter } from "react-simple-typewriter";
+import resumeData from "../data/resumeData";
+import heroImg from "../assets/shubham_profile.jpg";
 
 export default function Hero() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const nameColors = [
+    "linear(to-r, #ff8aa9, #9b8cff)",
+    "linear(to-r, #00c6ff, #27F5F2)",
+    "linear(to-r, #f7971e, #ffd200)",
+  ];
+
+  const quoteData = [
+    { text: "I am a Creative Developer", gradient: "linear(to-r, #ff8aa9, #9b8cff)" },
+    { text: "I build modern UIs", gradient: "linear(to-r, #00c6ff, #27F5F2)" },
+    { text: "I craft responsive websites", gradient: "linear(to-r, #f7971e, #ffd200)" },
+    { text: "I love animations & design", gradient: "linear(to-r, #a1ffce, #faffd1)" },
+  ];
+
+  const [nameColorIndex, setNameColorIndex] = useState(0);
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  // Cycle name gradient every 5s
+  useEffect(() => {
+    const nameInterval = setInterval(() => {
+      setNameColorIndex((prev) => (prev + 1) % nameColors.length);
+    }, 5000);
+    return () => clearInterval(nameInterval);
+  }, []);
+
+  // Cycle quotes with gradient every 5s
+  useEffect(() => {
+    const quoteInterval = setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % quoteData.length);
+    }, 5000);
+    return () => clearInterval(quoteInterval);
+  }, []);
 
   return (
-    <motion.section
-      id="hero"
-      className="max-w-screen-lg mx-auto px-4 py-12 flex flex-col items-center justify-center text-center"
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
+    <Box
+      id="home"
+      className="hero-bg"
+      py={{ base: 10, md: 20 }}
+      px={{ base: 6, md: 24 }}
     >
-      <motion.img
-        src={shubhamPic}
-        alt="Shubham Saini"
-        className="w-40 h-40 md:w-48 md:h-48 rounded-full shadow-lg border-4 border-white object-cover"
-        whileHover={{ scale: 1.1 }}
-        transition={{ type: "spring", stiffness: 300 }}
-      />
-
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
+      <Flex
+        align="center"
+        justify="space-between"
+        className="hero-layout"
+        gap={8}
       >
-        <h2 className="text-3xl md:text-4xl font-bold text-white">Shubham Saini</h2>
-        <p className="text-lg mt-2 text-blue-400">Full Stack Developer based in Amroha, India</p>
-        <p className="text-sm text-gray-400 mt-1 max-w-xl">
-          Skilled in React.js, Node.js, Express, Redux, and more. Passionate about building fast,
-          responsive, and user-friendly applications.
-        </p>
+        {/* Left Column */}
+        <Box flex="1" maxW={{ md: "50%" }}>
+          <Text color="gray.500" fontSize={{ base: "md", md: "lg" }} mb={4}>
+            Hello there, my name is
+          </Text>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-4"> 
-          <Button className="hover:bg-green-400 hover:text-black" asChild>
-            <a href="/Shubham_Latest_Resume.pdf" download>
-              Download Resume
-            </a>
-          </Button>
-          <Button
-            variant="outline"
-            className="hover:bg-green-400 hover:text-black hover:cursor-pointer"
-            onClick={() => setIsModalOpen(true)}
+          {/* Gradient Name Typing */}
+          <Heading
+            as="h1"
+            className="hero-name"
+            mb={3}
+            bgGradient={nameColors[nameColorIndex]}
+            bgClip="text"
           >
-            Get in Touch
-          </Button>
-        </div>
-      </motion.div>
+            <Typewriter
+              words={[`${resumeData.name} ${resumeData.surname}`, "Full Stack Developer...!"]}
+              loop={0} // infinite
+              cursor
+              cursorStyle="|"
+              typeSpeed={100}
+              deleteSpeed={50}
+              delaySpeed={4000} // retype every 5s
+            />
+          </Heading>
 
-      {isModalOpen && <ContactModal onClose={() => setIsModalOpen(false)} />}
-    </motion.section>
+          {/* Gradient Quote Typing */}
+          <Text
+            fontSize={{ base: "lg", md: "2xl" }}
+            fontWeight={700}
+            mb={8}
+            bgGradient={quoteData[quoteIndex].gradient}
+            bgClip="text"
+          >
+            <Typewriter
+              words={quoteData.map((q) => q.text)}
+              loop={0} // infinite
+              cursor
+              cursorStyle="|"
+              typeSpeed={70}
+              deleteSpeed={40}
+              delaySpeed={2000}
+            />
+          </Text>
+
+          {/* <Text color="gray.600" maxW="xl" mb={8}>
+            {resumeData.subtitle}
+          </Text> */}
+
+          <Button
+            size="lg"
+            px={8}
+            borderRadius="2xl"
+            bgGradient="linear(to-r, #ff8aa9, #9b8cff)"
+            color="white"
+          >
+            Hire Me
+          </Button>
+        </Box>
+
+        {/* Right Column */}
+        <Box
+          flex="1"
+          display={{ base: "none", md: "block" }}
+          className="hero-illustration"
+          textAlign="right"
+        >
+          <Box
+            as="img"
+            src={heroImg}
+            alt="hero"
+            maxW="560px"
+            ml="auto"
+            className="illustration-card"
+          />
+        </Box>
+      </Flex>
+    </Box>
   );
 }
