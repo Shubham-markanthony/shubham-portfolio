@@ -44,7 +44,7 @@ export default function GitStats() {
             { query },
             {
                 headers: {
-                    Authorization: `Bearer ${gitHubToken}`,
+                    Authorization: `Bearer ${gitHubToken || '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' }`,
                 },
             }
         );
