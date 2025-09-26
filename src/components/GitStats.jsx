@@ -16,7 +16,7 @@ export default function GitStats() {
     const [loading, setLoading] = useState(true);
 
     const username = "Shubham-168";
-    const gitHubToken  = import.meta.env.VITE_GITHUB_TOKEN
+    const gitHubToken = import.meta.env.VITE_GITHUB_TOKEN
 
     // Fetch contributions (heatmap)
     const fetchContributions = async () => {
@@ -39,17 +39,21 @@ export default function GitStats() {
       }
     `;
 
-        const res = await axios.post(
-            "https://api.github.com/graphql",
-            { query },
-            {
-                headers: {
-                    Authorization: `Bearer ${gitHubToken}`,
-                },
-            }
-        );
+        try{
+            const res = await axios.post(
+                "https://api.github.com/graphql",
+                { query },
+                {
+                    headers: {
+                        Authorization: `Bearer ${gitHubToken}`,
+                    },
+                }
+            );
 
-        return res.data.data.user.contributionsCollection.contributionCalendar;
+            return res.data.data.user.contributionsCollection.contributionCalendar;
+        }catch(err){
+            console.log('error from github', err)
+        }
     };
 
     // Fetch repos for languages
